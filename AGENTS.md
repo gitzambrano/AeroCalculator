@@ -151,3 +151,8 @@ Do not commit private credentials, tokens, keystores, or service-account JSON fi
 ## Completion
 
 Do not report a change as complete while a required test fails, documentation is inconsistent, or a change is only partially wired into the application.
+
+
+## Dependências entre repositórios
+
+- Consulte a tabela **Repositórios relacionados — mapa do ecossistema** no README deste repositório antes de alterações. Abra também README/AGENTS dos repositórios listados; valide as duas pontas e contratos sem regressões. Não mova configurações ou responsabilidades entre repositórios silenciosamente.

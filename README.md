@@ -122,3 +122,11 @@ See [LICENSE.txt](LICENSE.txt).
 ## Google Play
 
 [AeroCalculator on Google Play](https://play.google.com/store/apps/details?id=flightdyn.aerocalculator)
+
+## Repositórios relacionados — mapa do ecossistema
+
+Esses projetos fazem parte do mesmo ambiente, mas têm fontes da verdade diferentes. Antes de modificar um protocolo, interface, integração ou deploy, consulte o README e o AGENTS do repositório da outra ponta. Não replique código ou configuração sem verificar quem é responsável pelo componente.
+
+| Repositório (Windows) | Responsabilidade / dependência |
+|---|---|
+| `C:\Projetos\RotorCalculator` | Aplicativo irmão, convenções de engenharia e biblioteca de cálculo |
