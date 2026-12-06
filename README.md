@@ -127,6 +127,10 @@ See [LICENSE.txt](LICENSE.txt).
 
 Esses projetos fazem parte do mesmo ambiente, mas têm fontes da verdade diferentes. Antes de modificar um protocolo, interface, integração ou deploy, consulte o README e o AGENTS do repositório da outra ponta. Não replique código ou configuração sem verificar quem é responsável pelo componente.
 
-| Repositório (Windows) | Responsabilidade / dependência |
+| Repositório | Responsabilidade / dependência |
 |---|---|
-| `C:\Projetos\RotorCalculator` | Aplicativo irmão, convenções de engenharia e biblioteca de cálculo |
+| `RotorCalculator` | Aplicativo irmão, convenções de engenharia e biblioteca de cálculo |
+
+## Source and configuration backups
+
+Use [GitHub](https://github.com/gitzambrano/AeroCalculator) for source and project documentation. Google Drive is reserved for user configuration backups, such as exported app settings or data. Keep signing keys and private credentials in their designated secure storage.
