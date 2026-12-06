@@ -129,17 +129,17 @@ Define default or fallback parameters as explicit variables near the top of each
 
 Delete one-off migration or fix-up scripts after they run. Delete a generator when its output has been edited by hand and the generator no longer reproduces the committed file.
 
-Do not commit private credentials, tokens, keystores, or service-account JSON files to Git. Keep credentials in the ignored `Key/` directory or supply them via environment variables.
+Do not commit private credentials, tokens, keystores, or service-account JSON files to Git. Keep credentials outside the checkout and provide their paths through environment variables.
 
 ## Google Play release workflow
 
 1. Increment `#VersionCode` and update `#VersionName` in `AeroCalculator.b4a`.
-2. Generate the signed release bundle (`Objects/AeroCalculator.aab`) and APK (`Objects/AeroCalculator.apk`) using `B4ABuilder.exe` with the private keystore under `Key/key_aero_calc.keystore` (key alias `b4a`).
+2. Generate the signed release bundle (`Objects/AeroCalculator.aab`) and APK (`Objects/AeroCalculator.apk`) using `B4ABuilder.exe` with the current upload keystore configured in the local B4A signing settings (key alias `upload`).
 3. Maintain release notes in `docs/release_notes_<version>.txt` using language blocks such as `<en-US>` and `<pt-BR>`.
 4. Ensure Google Play release notes do not exceed Google Play's 500-character limit per localized block.
 5. Avoid raw internal markup or unprocessed formatting tokens in public store release notes.
 6. Upload the release via Google Play Console manually or automatically via `python tools/upload_playstore.py`.
-7. For automated uploads, save the Google Cloud service-account key to `Key/play_store_service_account.json` (git-ignored) and enable the Google Play Android Developer API in the linked Google Cloud project.
+7. For automated uploads, set `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` to the local Google Cloud service-account key and enable the Google Play Android Developer API in the linked Google Cloud project.
 
 ## Web release workflow
 

@@ -7,8 +7,7 @@ beta, or production).
 
 SECURITY REQUIREMENT:
     Do NOT commit credentials or service account JSON keys to git.
-    Store keys in the git-ignored 'Key/' directory or specify via the
-    GOOGLE_PLAY_SERVICE_ACCOUNT_JSON environment variable.
+    Set GOOGLE_PLAY_SERVICE_ACCOUNT_JSON to the path of the local credential.
 """
 
 from __future__ import annotations
@@ -32,7 +31,7 @@ TRACK = "production"            # 'internal', 'alpha', 'beta', or 'production'
 STATUS = "completed"            # 'completed', 'draft', 'inProgress', or 'halted'
 PACKAGE_NAME = "flightdyn.aerocalculator"
 AAB_PATH = None                 # None = auto-detect Objects/AeroCalculator.aab
-KEY_FILE_PATH = None            # None = auto-detect Key/play_store_service_account.json
+KEY_FILE_PATH = None            # None = use the configured environment
 USER_FRACTION = None            # Float 0.0 to 1.0 (for staged rollout if STATUS='inProgress')
 RELEASE_NAME = None             # None = auto-detect from AeroCalculator.b4a VersionName
 RELEASE_NOTES_TEXT = None       # None = use release notes file below
@@ -42,37 +41,8 @@ VALIDATE_ONLY = False           # True = Dry-run validation only (does not publi
 
 DEFAULT_AAB = ROOT / "Objects" / "AeroCalculator.aab"
 DEFAULT_PACKAGE = "flightdyn.aerocalculator"
-DEFAULT_KEY_NAMES = [
-    "play_store_service_account.json",
-    "service_account.json",
-    "google-play-service-account.json",
-    "api-key.json",
-]
 SCOPES = ["https://www.googleapis.com/auth/androidpublisher"]
 
-
-def find_default_key_file() -> Path | None:
-    """Find a service account JSON file in the git-ignored Key/ directory."""
-    key_dir = ROOT / "Key"
-    if not key_dir.is_dir():
-        return None
-
-    # Check common explicit filenames first
-    for name in DEFAULT_KEY_NAMES:
-        candidate = key_dir / name
-        if candidate.is_file():
-            return candidate
-
-    # Search for any JSON file containing "service_account" type
-    for json_file in key_dir.glob("*.json"):
-        try:
-            data = json.loads(json_file.read_text(encoding="utf-8"))
-            if data.get("type") == "service_account":
-                return json_file
-        except Exception:
-            continue
-
-    return None
 
 
 def assert_key_not_tracked_by_git(key_path: Path) -> None:
@@ -135,7 +105,7 @@ def parse_args() -> argparse.Namespace:
         default=KEY_FILE_PATH,
         help=(
             "Path to the Google Cloud Service Account JSON key. "
-            "If omitted, checks fallback KEY_FILE_PATH, GOOGLE_PLAY_SERVICE_ACCOUNT_JSON env var, or Key/ directory."
+            "If omitted, checks fallback KEY_FILE_PATH, GOOGLE_PLAY_SERVICE_ACCOUNT_JSON env var,."
         ),
     )
     parser.add_argument(
@@ -256,8 +226,6 @@ def main() -> int:
         )
         if env_key:
             key_file = Path(env_key)
-        else:
-            key_file = find_default_key_file()
 
     if key_file is None or not key_file.is_file():
         print("\n" + "=" * 70, file=sys.stderr)
@@ -269,10 +237,7 @@ def main() -> int:
             "  2. In Google Play Console -> Settings -> API Access, grant the account\n"
             "     'Release Manager' or 'Admin' permissions.\n"
             "  3. Download the service account JSON key.\n"
-            "  4. Place it in the git-ignored folder:\n"
-            "     'Key/play_store_service_account.json'\n"
-            "     OR pass via argument: --key-file <path_to_key.json>\n"
-            "     OR set environment variable: GOOGLE_PLAY_SERVICE_ACCOUNT_JSON\n",
+            "  4. Set GOOGLE_PLAY_SERVICE_ACCOUNT_JSON or pass --key-file <path_to_key.json>.\n",
             file=sys.stderr,
         )
         return 1

@@ -7,8 +7,7 @@ for specified listing languages.
 
 SECURITY REQUIREMENT:
     Do NOT commit credentials or service account JSON keys to git.
-    Store keys in the git-ignored 'Key/' directory or specify via the
-    GOOGLE_PLAY_SERVICE_ACCOUNT_JSON environment variable.
+    Set GOOGLE_PLAY_SERVICE_ACCOUNT_JSON to the path of the local credential.
 """
 
 from __future__ import annotations
@@ -27,7 +26,6 @@ ROOT = Path(__file__).resolve().parents[1]
 
 # Default paths
 PACKAGE_NAME = "flightdyn.aerocalculator"
-KEY_FILE = ROOT / "Key" / "play_store_service_account.json"
 PHONE_DIR = ROOT / "Icons" / "Store" / "phone"
 TABLET_7_DIR = ROOT / "Icons" / "Store" / "tablet_7"
 TABLET_10_DIR = ROOT / "Icons" / "Store" / "tablet_10"
@@ -59,11 +57,13 @@ def assert_key_not_tracked_by_git(key_path: Path) -> None:
 
 def upload_images(validate_only: bool = False) -> int:
     """Upload screenshots and feature banner to Google Play Console."""
-    if not KEY_FILE.is_file():
-        print(f"ERROR: Service account key not found at {KEY_FILE}", file=sys.stderr)
+    key_file = os.environ.get("GOOGLE_PLAY_SERVICE_ACCOUNT_JSON") or os.environ.get("GOOGLE_APPLICATION_CREDENTIALS")
+    if not key_file or not Path(key_file).is_file():
+        print("Set GOOGLE_PLAY_SERVICE_ACCOUNT_JSON to the local service account file.", file=sys.stderr)
         return 1
 
-    assert_key_not_tracked_by_git(KEY_FILE)
+    key_path = Path(key_file).resolve()
+    assert_key_not_tracked_by_git(key_path)
 
     if not PHONE_DIR.is_dir():
         print(f"ERROR: Phone screenshots directory not found: {PHONE_DIR}", file=sys.stderr)
@@ -81,7 +81,7 @@ def upload_images(validate_only: bool = False) -> int:
     print(f"    - Target languages: {', '.join(LANGUAGES)}")
 
     creds = service_account.Credentials.from_service_account_file(
-        str(KEY_FILE),
+        str(key_path),
         scopes=SCOPES,
     )
     service = build("androidpublisher", "v3", credentials=creds)
