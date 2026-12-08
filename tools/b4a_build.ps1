@@ -51,7 +51,12 @@ if (-not (Test-Path $AdditionalLibrariesFolder)) {
 }
 $AdditionalLibrariesFolder = (Resolve-Path $AdditionalLibrariesFolder).Path
 
-$BuildIni = Join-Path $env:TEMP ("b4a_build_" + $PID + ".ini")
+# A signed build writes the password to this INI, so keep it beside the key.
+$BuildIniFolder = $env:TEMP
+if ($KeyFile -and (Test-Path $KeyFile)) {
+    $BuildIniFolder = Split-Path -Parent (Resolve-Path $KeyFile).Path
+}
+$BuildIni = Join-Path $BuildIniFolder ("b4a_build_" + $PID + ".ini")
 $iniText = [IO.File]::ReadAllText($DefaultIni)
 if ($iniText -match 'AdditionalLibrariesFolder=[^\r\n]*') {
     $iniText = $iniText -replace 'AdditionalLibrariesFolder=[^\r\n]*', ("AdditionalLibrariesFolder=" + $AdditionalLibrariesFolder)
@@ -74,6 +79,15 @@ if ($KeyFile) {
     }
     $NoSign = $false
     $resolvedKey = (Resolve-Path $KeyFile).Path
+    # Without -KeyPassword, use the DPAPI-encrypted password stored beside the key.
+    if (-not $KeyPassword) {
+        $PasswordFile = Join-Path (Split-Path -Parent $resolvedKey) "upload-password.dpapi"
+        if (-not (Test-Path $PasswordFile)) {
+            throw "Pass -KeyPassword or create the DPAPI password file: $PasswordFile"
+        }
+        $secure = (Get-Content -LiteralPath $PasswordFile -Raw).Trim() | ConvertTo-SecureString
+        $KeyPassword = (New-Object System.Net.NetworkCredential("", $secure)).Password
+    }
     if ($iniText -match 'SignKeyFile=[^\r\n]*') {
         $iniText = $iniText -replace 'SignKeyFile=[^\r\n]*', ("SignKeyFile=" + $resolvedKey)
     }
@@ -82,7 +96,7 @@ if ($KeyFile) {
     }
     if ($KeyPassword) {
         if ($iniText -match 'SignKeyPassword=[^\r\n]*') {
-            $iniText = $iniText -replace 'SignKeyPassword=[^\r\n]*', ("SignKeyPassword=" + $KeyPassword)
+            $iniText = $iniText -replace 'SignKeyPassword=[^\r\n]*', ("SignKeyPassword=" + $KeyPassword.Replace('$', '$$'))
         }
         else {
             $iniText += "SignKeyPassword=" + $KeyPassword + [Environment]::NewLine
@@ -97,7 +111,6 @@ if ($KeyFile) {
         }
     }
 }
-[IO.File]::WriteAllText($BuildIni, $iniText, [Text.Encoding]::UTF8)
 
 # The repository can live under OneDrive, which marks generated folders read-only.
 # B4ABuilder's clean step then fails with "access denied" when recreating them.
@@ -107,6 +120,7 @@ if (Test-Path $ObjectsDir) {
 }
 
 try {
+    [IO.File]::WriteAllText($BuildIni, $iniText, [Text.Encoding]::UTF8)
     $NoSignArg = "True"
     if (-not $NoSign) {
         $NoSignArg = "False"
