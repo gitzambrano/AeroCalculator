@@ -9,7 +9,7 @@ AeroCalculator is a flight-dynamics calculator for Android and the web. It calcu
 
 ## Build and test
 
-- **Android.** Open `AeroCalculator.b4a` in B4A 13.7 or later for Android API 36. Install the [required libraries](docs/dependencies.md). For command-line builds, set `B4A_BUILDER` to the path to `B4ABuilder.exe` and run [the PowerShell wrapper](tools/b4a_build.ps1).
+- **Android.** Open `AeroCalculator.b4a` in B4A 13.7 or later for Android API 36. Install the [required libraries](docs/dependencies.md). For command-line builds, set `B4A_BUILDER` to the path to `B4ABuilder.exe` and run [the PowerShell wrapper](tools/b4a_build.ps1). For a signed build, pass `-KeyFile` and `-KeyAlias`. Without `-KeyPassword`, the wrapper reads the DPAPI-encrypted `upload-password.dpapi` beside the key.
 - **Web.** See the [TypeScript and Vite setup instructions](web/README.md).
 - **Repository checks.** Run these commands from the repository root with Python 3.10 or later. The portable suite uses only the standard library and also runs in GitHub Actions.
 
