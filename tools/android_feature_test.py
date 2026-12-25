@@ -427,9 +427,10 @@ def main():
  rec('output-helper-label',helper_label is not None,str(texts(r)[:60]))
  if helper_label is not None:
   tap(helper_label); time.sleep(.6); hd=dump('output-helper')
-  rec('output-helper-open',find_contains(hd,'MODEL PHYSICS') is not None or find_contains(hd,'Definition') is not None,str(texts(hd)[:100]))
+  # The unit heading exists only inside the help sheet, on every output.
+  rec('output-helper-open',find(hd,'SI / REFERENCE UNIT') is not None,str(texts(hd)[:100]))
   shot('output-helper'); back(); time.sleep(.5)
-  closed=dump('output-helper-back-dismissed'); rec('output-helper-back-dismisses',find_contains(closed,'MODEL PHYSICS') is None,str(texts(closed)[:30]))
+  closed=dump('output-helper-back-dismissed'); rec('output-helper-back-dismisses',find(closed,'SI / REFERENCE UNIT') is None,str(texts(closed)[:30]))
  for lab,exp,tol in [('Pressure p',1013.25,1),('Temperature OAT',15,.2),('Density ρ',1.225,.03),('Calibrated Airspeed',100,.5)]:
   sv=result(lab); v=num(sv); rec('calc:'+lab,abs(v-exp)<=tol,f'{sv} expected {exp}±{tol}')
  r,_,seen=until(['AlongTrack Crosswind'],'outputs-bottom',18); rec('outputs-bottom',True,str(seen[-20:])); shot('outputs-bottom')

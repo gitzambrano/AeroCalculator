@@ -107,7 +107,8 @@ jobs:
     name: Android API ${{ matrix.api-level }} multi-screen smoke
     needs: build-b4a
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    # The input matrix alone takes about 50 minutes on the hosted emulator.
+    timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
