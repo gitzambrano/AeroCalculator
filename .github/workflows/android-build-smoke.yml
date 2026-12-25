@@ -37,7 +37,8 @@ jobs:
           $ErrorActionPreference = "Stop"
           $keytool = Join-Path $env:B4A_JAVA_BIN "keytool.exe"
           $keystore = Join-Path $env:RUNNER_TEMP "aerocalculator-ci.jks"
-          $password = "aerocalculator-ci-only"
+          $password = [Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(20))
+          Write-Output "::add-mask::$password"
           & $keytool -genkeypair -alias b4a -keystore $keystore -storetype JKS `
             -storepass $password -keypass $password -keyalg RSA -keysize 2048 -validity 3650 `
             -dname "CN=AeroCalculator CI, OU=CI, O=AeroCalculator, L=CI, S=CI, C=US" -noprompt
