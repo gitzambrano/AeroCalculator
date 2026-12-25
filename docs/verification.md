@@ -63,7 +63,7 @@ Also test pressure-to-altitude inversion at representative points inside every l
 
 ```bash
 python tests/run_all_tests.py
-python tools/check_repo.py
+python tools/check_repo.py --strict-warnings
 python tools/source_inventory.py
 ```
 
